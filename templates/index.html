@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigQuery Release Notes Radar</title>
+  <!-- SEO & Meta Tags -->
+  <meta name="description" content="Track Google BigQuery release notes and updates in real-time, generate custom announcements, and share them to X/Twitter instantly.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <svg class="bq-logo" viewBox="0 0 24 24" width="32" height="32">
+          <path fill="#4285F4" d="M19.006 3.005H4.994C3.893 3.005 3 3.898 3 4.999v14.002C3 20.102 3.893 21 4.994 21h14.012c1.101 0 1.994-.898 1.994-1.999V4.999c0-1.101-.893-1.994-1.994-1.994z"/>
+          <path fill="#0F9D58" d="M12 6.5c-3.038 0-5.5 2.462-5.5 5.5s2.462 5.5 5.5 5.5 5.5-2.462 5.5-5.5-2.462-5.5-5.5-5.5zm0 9c-1.933 0-3.5-1.567-3.5-3.5S10.067 8.5 12 8.5s3.5 1.567 3.5 3.5-1.567 3.5-3.5 3.5z"/>
+          <path fill="#F4B400" d="M12 9.5c-1.381 0-2.5 1.119-2.5 2.5s1.119 2.5 2.5 2.5 2.5-1.119 2.5-2.5-1.119-2.5-2.5-2.5zm0 3.5c-.552 0-1-.448-1-1s.448-1 1-1 1 .448 1 1-.448 1-1 1z"/>
+        </svg>
+        <div class="title-meta">
+          <h1>BigQuery Release Radar</h1>
+          <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span class="status-text">Connected to Google Cloud Feed</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btn-refresh" class="btn btn-primary btn-refresh" aria-label="Refresh release notes">
+          <svg class="icon-spin" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l.57.81"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-content">
+      <!-- Left Sidebar: Note List -->
+      <aside class="sidebar" aria-label="Release Feed">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search release notes..." aria-label="Search release notes">
+          </div>
+          
+          <div class="category-tabs" role="tablist">
+            <button class="category-tab active" role="tab" aria-selected="true" data-category="all" id="tab-all">All</button>
+            <button class="category-tab" role="tab" aria-selected="false" data-category="Feature" id="tab-features">Features</button>
+            <button class="category-tab" role="tab" aria-selected="false" data-category="Update" id="tab-updates">Updates</button>
+            <button class="category-tab" role="tab" aria-selected="false" data-category="Fix" id="tab-fixes">Fixes</button>
+          </div>
+        </div>
+
+        <!-- Release Cards Container -->
+        <div id="releases-list" class="releases-list" aria-live="polite">
+          <div class="skeleton-loader">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Note Details -->
+      <section class="detail-panel" id="detail-panel" aria-label="Release details">
+        <!-- Empty State (Shown when no release note is selected) -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-illustration">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2" stroke-dasharray="4 4"/>
+              <path d="M30 40h40M30 50h30M30 60h20" stroke="rgba(255,255,255,0.15)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="68" cy="62" r="12" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+              <path d="m76 70 8 8" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>Select a Release Note</h3>
+          <p>Choose an update from the sidebar to view full release details, explore documentation changes, and craft a tweet.</p>
+        </div>
+
+        <!-- Selected Note Details (Hidden by default) -->
+        <div id="selected-content" class="selected-content hidden">
+          <div class="detail-header">
+            <div class="meta-row">
+              <span id="detail-badge" class="type-badge">Feature</span>
+              <span id="detail-date" class="date-text">June 15, 2026</span>
+            </div>
+            <h2 id="detail-title">Optimized Query Execution for BigQuery Streams</h2>
+            
+            <div class="actions-row">
+              <a id="detail-doc-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>
+                </svg>
+                <span>View Docs</span>
+              </a>
+              
+              <button id="btn-draft-tweet" class="btn btn-accent" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                <span>Draft Tweet</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- HTML Render Body -->
+          <article id="detail-body" class="release-body-rendered">
+            <!-- Populated dynamically -->
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tweet Modal Dialog -->
+    <dialog id="tweet-dialog" closedby="any" aria-labelledby="dialog-title">
+      <div class="dialog-wrapper">
+        <header class="dialog-header">
+          <h2 id="dialog-title">Draft Tweet</h2>
+          <button id="btn-close-dialog" class="btn-close" aria-label="Close dialog" commandfor="tweet-dialog" command="close">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="dialog-body">
+          <!-- Tone/Template Selector -->
+          <div class="template-section">
+            <span class="section-label">Select Style Template</span>
+            <div class="template-grid">
+              <button class="btn-template active" data-template="default">🚀 News Update</button>
+              <button class="btn-template" data-template="announcement">📣 Big Announcement</button>
+              <button class="btn-template" data-template="insight">💡 Quick Insight</button>
+              <button class="btn-template" data-template="technical">🛠️ Tech Deep-dive</button>
+            </div>
+          </div>
+
+          <!-- Text Edit Box -->
+          <div class="text-editor-section">
+            <span class="section-label">Edit Tweet Text</span>
+            <div class="textarea-container">
+              <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+              <div class="editor-footer">
+                <span id="char-counter" class="char-counter">280</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Mock Tweet Preview -->
+          <div class="tweet-preview-section">
+            <span class="section-label">X Preview</span>
+            <div class="mock-tweet">
+              <div class="mock-tweet-header">
+                <div class="mock-avatar">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="white">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                  </svg>
+                </div>
+                <div class="mock-user-meta">
+                  <span class="mock-display-name">Cloud Analytics Radar</span>
+                  <span class="mock-username">@cloud_radar · Just now</span>
+                </div>
+              </div>
+              <div id="mock-tweet-text" class="mock-tweet-body">
+                <!-- Syncs with textarea -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="dialog-footer">
+          <button id="btn-cancel-dialog" class="btn btn-secondary" commandfor="tweet-dialog" command="close">Cancel</button>
+          <button id="btn-post-twitter" class="btn btn-accent">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span>Post to X</span>
+          </button>
+        </footer>
+      </div>
+    </dialog>
+  </div>
+
+  <!-- Polyfills and Application JS -->
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
